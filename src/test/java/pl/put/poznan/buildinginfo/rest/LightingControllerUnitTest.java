@@ -1,9 +1,13 @@
 package pl.put.poznan.buildinginfo.rest;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import pl.put.poznan.buildinginfo.logic.Level;
 import pl.put.poznan.buildinginfo.logic.Room;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LightingControllerUnitTest {
 
@@ -17,5 +21,38 @@ class LightingControllerUnitTest {
         assertEquals("Office", response.getName());
         assertEquals("light", response.getMetric());
         assertEquals(250.5f, response.getValue());
+    }
+
+    @Test
+    void dividesTotalLightingPowerByTotalLevelArea() {
+        Level level = new Level(10, "Floor 1");
+        level.addLocation(new Room(101, null, 10, 30, 0, 100));
+        level.addLocation(new Room(102, null, 30, 90, 0, 600));
+
+        MetricResponse response = new LightingController().getLightingPower(level);
+
+        assertEquals(10, response.getId());
+        assertEquals("Floor 1", response.getName());
+        assertEquals("light", response.getMetric());
+        assertEquals(17.5f, response.getValue());
+    }
+
+    @Test
+    void returnsZeroWhenLevelHasNoArea() {
+        Level level = new Level(10, null);
+        assertEquals(0f, level.calculateLight());
+
+        level.addLocation(new Room(101, null, 0, 0, 0, 100));
+        assertEquals(0f, level.calculateLight());
+    }
+
+    @Test
+    void rejectsNestedLevels() {
+        Level level = new Level(10, null);
+        level.addLocation(new Level(11, null));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new LightingController().getLightingPower(level));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
     }
 }
