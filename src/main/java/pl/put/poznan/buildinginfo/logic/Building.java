@@ -30,4 +30,23 @@ public class Building extends CompositeLocation {
     public Building(int id, String name, List<Location> locations) {
         super(id, name, locations);
     }
+
+    /**
+     * Averages the lighting power per square metre of all levels equally.
+     * @return mean lighting power per square metre, or zero for an empty building
+     */
+    public float calculateLight() {
+        List<Location> levels = getLocations();
+        if (levels.isEmpty()) {
+            return 0f;
+        }
+        double sum = 0;
+        for (Location location : levels) {
+            if (!(location instanceof Level)) {
+                throw new IllegalArgumentException("A building can only contain levels");
+            }
+            sum += ((Level) location).calculateLight();
+        }
+        return (float) (sum / levels.size());
+    }
 }

@@ -3,6 +3,7 @@ package pl.put.poznan.buildinginfo.rest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import pl.put.poznan.buildinginfo.logic.Building;
 import pl.put.poznan.buildinginfo.logic.Level;
 import pl.put.poznan.buildinginfo.logic.Room;
 
@@ -53,6 +54,39 @@ class LightingControllerUnitTest {
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> new LightingController().getLightingPower(level));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
+    }
+
+    @Test
+    void averagesLevelLightingEquallyRegardlessOfArea() {
+        Building building = new Building(1, "Office");
+        Level ground = new Level(10, null);
+        ground.addLocation(new Room(101, null, 10, 30, 0, 100));
+        Level upper = new Level(20, null);
+        upper.addLocation(new Room(201, null, 30, 90, 0, 600));
+        building.addLocation(ground);
+        building.addLocation(upper);
+
+        MetricResponse response = new LightingController().getLightingPower(building);
+
+        assertEquals(1, response.getId());
+        assertEquals("Office", response.getName());
+        assertEquals("light", response.getMetric());
+        assertEquals(15f, response.getValue());
+    }
+
+    @Test
+    void returnsZeroForEmptyBuilding() {
+        assertEquals(0f, new Building().calculateLight());
+    }
+
+    @Test
+    void rejectsRoomDirectlyInsideBuilding() {
+        Building building = new Building();
+        building.addLocation(new Room());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new LightingController().getLightingPower(building));
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
     }
 }
