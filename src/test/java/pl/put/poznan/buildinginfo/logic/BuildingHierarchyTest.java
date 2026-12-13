@@ -185,4 +185,50 @@ class BuildingHierarchyTest {
         assertEquals(225.75f, building.calculateCube(), 1e-5f);
         assertEquals(225.75f, asLocation.calculateCube(), 1e-5f);
     }
+
+    @Test
+    void shouldCalculateLightForRoom() {
+        Room room = new Room(101, "Lecture Hall", 25.0f, 75.0f, 3.2f, 400.0f);
+        assertEquals(16.0f, room.calculateLight(), 1e-5f);
+
+        Room zeroAreaRoom = new Room(102, "Closet", 0.0f, 10.0f, 0.5f, 100.0f);
+        assertEquals(0.0f, zeroAreaRoom.calculateLight());
+
+        Room emptyRoom = new Room();
+        assertEquals(0.0f, emptyRoom.calculateLight());
+    }
+
+    @Test
+    void shouldCalculateLightForLevel() {
+        Level level = new Level(10, "Floor 1");
+        assertEquals(0.0f, level.calculateLight());
+
+        level.addLocation(new Room(101, "Room 101", 10.0f, 30.0f, 1.0f, 100.0f));
+        level.addLocation(new Room(102, "Room 102", 30.0f, 90.0f, 2.0f, 600.0f));
+
+        assertEquals(17.5f, level.calculateLight(), 1e-5f);
+    }
+
+    @Test
+    void shouldCalculateLightForBuilding() {
+        Building building = new Building(1, "Main Building");
+        assertEquals(0.0f, building.calculateLight());
+
+        Level level1 = new Level(10, "Floor 1");
+        level1.addLocation(new Room(101, "Room 101", 10.0f, 30.0f, 1.0f, 100.0f));
+        level1.addLocation(new Room(102, "Room 102", 20.0f, 60.0f, 1.5f, 300.0f));
+
+        Level level2 = new Level(20, "Floor 2");
+        level2.addLocation(new Room(201, "Room 201", 20.0f, 60.0f, 2.0f, 400.0f));
+
+        building.addLocation(level1);
+        building.addLocation(level2);
+
+        Location asLocation = building;
+        assertEquals(16.0f, building.calculateLight(), 1e-5f);
+        assertEquals(16.0f, asLocation.calculateLight(), 1e-5f);
+
+        building.addLocation(new Level(30, "Empty Floor"));
+        assertEquals(16.0f, building.calculateLight(), 1e-5f);
+    }
 }

@@ -116,6 +116,22 @@ public abstract class CompositeLocation extends Location {
     }
 
     /**
+     * Calculates the total lighting power of all child locations.
+     * @return sum of child locations' lighting power
+     */
+    @Override
+    public float calculateTotalLight() {
+        float totalLight = 0.0f;
+        for (Location location : locations) {
+            totalLight += location.calculateTotalLight();
+        }
+        logger.info("Calculated total light for {} id={}: {}", getClass().getSimpleName(), getId(), totalLight);
+        logger.debug("{} id={} total light summed from {} child locations",
+                getClass().getSimpleName(), getId(), locations.size());
+        return totalLight;
+    }
+
+    /**
      * Replaces internal child list with validated non-null entries.
      * @param locations new child locations
      */

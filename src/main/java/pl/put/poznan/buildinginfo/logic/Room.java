@@ -128,4 +128,14 @@ public class Room extends Location {
         logger.debug("Room id={} cube={}", getId(), cube);
         return cube;
     }
+
+    /**
+     * Calculates the total lighting power of the room.
+     * @return room lighting power
+     */
+    @Override
+    public float calculateTotalLight() {
+        logger.debug("Room id={} light={}", getId(), light);
+        return light;
+    }
 }

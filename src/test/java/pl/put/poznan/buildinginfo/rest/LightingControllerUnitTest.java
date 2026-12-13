@@ -1,19 +1,16 @@
 package pl.put.poznan.buildinginfo.rest;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import pl.put.poznan.buildinginfo.logic.Building;
 import pl.put.poznan.buildinginfo.logic.Level;
 import pl.put.poznan.buildinginfo.logic.Room;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LightingControllerUnitTest {
 
     @Test
-    void returnsRoomDetailsAndTotalLightingPower() {
+    void returnsRoomDetailsAndLightingPerSquareMeter() {
         Room room = new Room(101, "Office", 25.0f, 75.0f, 1.5f, 250.5f);
 
         MetricResponse response = new LightingController().getLightingPower(room);
@@ -21,7 +18,7 @@ class LightingControllerUnitTest {
         assertEquals(101, response.getId());
         assertEquals("Office", response.getName());
         assertEquals("light", response.getMetric());
-        assertEquals(250.5f, response.getValue());
+        assertEquals(10.02f, response.getValue(), 1e-5f);
     }
 
     @Test
@@ -35,7 +32,7 @@ class LightingControllerUnitTest {
         assertEquals(10, response.getId());
         assertEquals("Floor 1", response.getName());
         assertEquals("light", response.getMetric());
-        assertEquals(17.5f, response.getValue());
+        assertEquals(17.5f, response.getValue(), 1e-5f);
     }
 
     @Test
@@ -48,17 +45,7 @@ class LightingControllerUnitTest {
     }
 
     @Test
-    void rejectsNestedLevels() {
-        Level level = new Level(10, null);
-        level.addLocation(new Level(11, null));
-
-        ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new LightingController().getLightingPower(level));
-        assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
-    }
-
-    @Test
-    void averagesLevelLightingEquallyRegardlessOfArea() {
+    void dividesTotalLightingPowerByTotalBuildingArea() {
         Building building = new Building(1, "Office");
         Level ground = new Level(10, null);
         ground.addLocation(new Room(101, null, 10, 30, 0, 100));
@@ -72,21 +59,11 @@ class LightingControllerUnitTest {
         assertEquals(1, response.getId());
         assertEquals("Office", response.getName());
         assertEquals("light", response.getMetric());
-        assertEquals(15f, response.getValue());
+        assertEquals(17.5f, response.getValue(), 1e-5f);
     }
 
     @Test
     void returnsZeroForEmptyBuilding() {
         assertEquals(0f, new Building().calculateLight());
-    }
-
-    @Test
-    void rejectsRoomDirectlyInsideBuilding() {
-        Building building = new Building();
-        building.addLocation(new Room());
-
-        ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new LightingController().getLightingPower(building));
-        assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
     }
 }

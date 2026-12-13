@@ -76,7 +76,7 @@ class BuildingInfoControllerTest {
     void keepsRoomLightingEndpointAvailable() throws Exception {
         mvc.perform(post("/light").contentType(APPLICATION_JSON).content(ROOM))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"id\":101,\"metric\":\"light\",\"value\":245}", true));
+                .andExpect(content().json("{\"id\":101,\"metric\":\"light\",\"value\":10}", true));
     }
 
     @ParameterizedTest

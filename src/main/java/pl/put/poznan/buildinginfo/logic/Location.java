@@ -79,4 +79,22 @@ public abstract class Location {
      * @return total volume in m^3
      */
     public abstract float calculateCube();
+
+    /**
+     * Calculates the total lighting power of this location.
+     * @return total lighting power
+     */
+    public abstract float calculateTotalLight();
+
+    /**
+     * Calculates lighting power per square meter of this location.
+     * @return lighting power per square meter, or zero when area is non-positive
+     */
+    public float calculateLight() {
+        float totalArea = calculateArea();
+        if (totalArea <= 0.0f) {
+            return 0.0f;
+        }
+        return calculateTotalLight() / totalArea;
+    }
 }
