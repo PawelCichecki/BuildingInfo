@@ -1,46 +1,44 @@
 package pl.put.poznan.buildinginfo.rest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.*;
-import pl.put.poznan.buildinginfo.logic.BuildingInfo;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import pl.put.poznan.buildinginfo.logic.Location;
 
-import java.util.Arrays;
-
-
+/** JSON endpoints for the dimensions of a room, level or building. */
 @RestController
-@RequestMapping("/{text}")
+@RequestMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 public class BuildingInfoController {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildingInfoController.class);
 
-    @RequestMapping(method = RequestMethod.GET, produces = "application/json")
-    public String get(@PathVariable String text,
-                              @RequestParam(value="transforms", defaultValue="upper,escape") String[] transforms) {
-
-        // log the parameters
-        logger.debug(text);
-        logger.debug(Arrays.toString(transforms));
-
-        // perform the transformation, you should run your logic here, below is just a silly example
-        BuildingInfo transformer = new BuildingInfo(transforms);
-        return transformer.transform(text);
+    /**
+     * Returns the area of the submitted location.
+     * @param location room, level or building
+     * @return area in square metres
+     */
+    @PostMapping("/area")
+    public MetricResponse getArea(@RequestBody Location location) {
+        return response(location, "area", location.calculateArea());
     }
 
-    @RequestMapping(method = RequestMethod.POST, produces = "application/json")
-    public String post(@PathVariable String text,
-                      @RequestBody String[] transforms) {
-
-        // log the parameters
-        logger.debug(text);
-        logger.debug(Arrays.toString(transforms));
-
-        // perform the transformation, you should run your logic here, below is just a silly example
-        BuildingInfo transformer = new BuildingInfo(transforms);
-        return transformer.transform(text);
+    /**
+     * Returns the volume of the submitted location.
+     * @param location room, level or building
+     * @return volume in cubic metres
+     */
+    @PostMapping("/cube")
+    public MetricResponse getCube(@RequestBody Location location) {
+        return response(location, "cube", location.calculateCube());
     }
 
-
-
+    private MetricResponse response(Location location, String metric, float value) {
+        logger.info("Calculated {} for {} id={}", metric, location.getClass().getSimpleName(), location.getId());
+        logger.debug("Location id={}, metric={}, value={}", location.getId(), metric, value);
+        return new MetricResponse(location, metric, value);
+    }
 }
-
-
