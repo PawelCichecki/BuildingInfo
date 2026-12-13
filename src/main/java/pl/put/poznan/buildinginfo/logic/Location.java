@@ -1,11 +1,25 @@
 package pl.put.poznan.buildinginfo.logic;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
 /**
  * Base class representing a location in the building hierarchy.
  */
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Building.class, name = "building"),
+        @JsonSubTypes.Type(value = Level.class, name = "level"),
+        @JsonSubTypes.Type(value = Room.class, name = "room")
+})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public abstract class Location {
 
+    /** Unique location identifier. */
     private int id;
+
+    /** Optional location name. */
     private String name;
 
     /** Creates an empty location. */
