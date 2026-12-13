@@ -70,6 +70,15 @@ public abstract class CompositeLocation extends Location {
         replaceLocations(locations);
     }
 
+    /**
+     * Calculates total area of all child locations in square meters.
+     * Temporary stub returning 0.0f until Level (#11) and Building (#12)
+     * area calculations are implemented.
+     * @return total area in m^2
+     */
+    @Override
+    public float calculateArea() { return 0.0f; }
+
     private void replaceLocations(List<Location> locations) {
         this.locations = new ArrayList<>();
         if (locations != null) {

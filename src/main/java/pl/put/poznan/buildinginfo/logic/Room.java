@@ -95,4 +95,11 @@ public class Room extends Location {
     public void setLight(float light) {
         this.light = light;
     }
+
+    /**
+     * Calculates the area of this room in square meters.
+     * @return room area in m^2
+     */
+    @Override
+    public float calculateArea() { return area; }
 }
