@@ -14,6 +14,7 @@ import pl.put.poznan.buildinginfo.logic.Location;
 @RequestMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 public class BuildingInfoController {
 
+    /** Logger for REST controller operations. */
     private static final Logger logger = LoggerFactory.getLogger(BuildingInfoController.class);
 
     /**
@@ -36,6 +37,13 @@ public class BuildingInfoController {
         return response(location, "cube", location.calculateCube());
     }
 
+    /**
+     * Logs the calculated metric and wraps it into a response object.
+     * @param location target location
+     * @param metric metric name
+     * @param value calculated value
+     * @return metric response
+     */
     private MetricResponse response(Location location, String metric, float value) {
         logger.info("Calculated {} for {} id={}", metric, location.getClass().getSimpleName(), location.getId());
         logger.debug("Location id={}, metric={}, value={}", location.getId(), metric, value);

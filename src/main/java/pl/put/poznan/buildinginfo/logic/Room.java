@@ -1,13 +1,26 @@
 package pl.put.poznan.buildinginfo.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Represents a single room with its physical parameters.
  */
 public class Room extends Location {
 
+    /** Logger for room calculations. */
+    private static final Logger logger = LoggerFactory.getLogger(Room.class);
+
+    /** Room area in m^2. */
     private float area;
+
+    /** Room volume in m^3. */
     private float cube;
+
+    /** Heating energy level. */
     private float heating;
+
+    /** Total lighting power. */
     private float light;
 
     /** Creates an empty room. */
@@ -101,7 +114,10 @@ public class Room extends Location {
      * @return room area in m^2
      */
     @Override
-    public float calculateArea() { return area; }
+    public float calculateArea() {
+        logger.debug("Room id={} area={}", getId(), area);
+        return area;
+    }
 
     /**
      * Calculates the volume of the room in m^3.
@@ -109,6 +125,7 @@ public class Room extends Location {
      */
     @Override
     public float calculateCube() {
+        logger.debug("Room id={} cube={}", getId(), cube);
         return cube;
     }
 }
