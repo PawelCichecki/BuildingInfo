@@ -95,4 +95,12 @@ public class Room extends Location {
     public void setLight(float light) {
         this.light = light;
     }
+
+    /**
+     * Calculates the volume of the room in m^3.
+     * @return room volume in m^3
+     */
+    public float calculateCube() {
+        return cube;
+    }
 }
