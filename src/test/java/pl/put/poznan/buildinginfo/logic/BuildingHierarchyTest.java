@@ -91,4 +91,16 @@ class BuildingHierarchyTest {
         Building building = new Building(1, null);
         assertThrows(NullPointerException.class, () -> building.addLocation(null));
     }
+
+    @Test
+    void shouldCalculateCubeForRoom() {
+        Room room = new Room(101, "Lecture Hall", 24.5f, 73.5f, 3.2f, 400.0f);
+        assertEquals(73.5f, room.calculateCube());
+
+        room.setCube(80.25f);
+        assertEquals(80.25f, room.calculateCube());
+
+        Room emptyRoom = new Room();
+        assertEquals(0.0f, emptyRoom.calculateCube());
+    }
 }
