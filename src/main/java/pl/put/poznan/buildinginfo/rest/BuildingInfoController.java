@@ -20,7 +20,7 @@ public class BuildingInfoController {
     /**
      * Returns the area of the submitted location.
      * @param location room, level or building
-     * @return area in square metres
+     * @return area in square meters
      */
     @PostMapping("/area")
     public MetricResponse getArea(@RequestBody Location location) {
@@ -30,7 +30,7 @@ public class BuildingInfoController {
     /**
      * Returns the volume of the submitted location.
      * @param location room, level or building
-     * @return volume in cubic metres
+     * @return volume in cubic meters
      */
     @PostMapping("/cube")
     public MetricResponse getCube(@RequestBody Location location) {
