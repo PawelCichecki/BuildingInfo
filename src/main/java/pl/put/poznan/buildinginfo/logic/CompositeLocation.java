@@ -1,5 +1,8 @@
 package pl.put.poznan.buildinginfo.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,6 +13,10 @@ import java.util.Objects;
  */
 public abstract class CompositeLocation extends Location {
 
+    /** Logger for composite location operations. */
+    private static final Logger logger = LoggerFactory.getLogger(CompositeLocation.class);
+
+    /** Child locations contained in this composite location. */
     private List<Location> locations = new ArrayList<>();
 
     /** Creates an empty composite location. */
@@ -42,7 +49,11 @@ public abstract class CompositeLocation extends Location {
      * @param location child location to add
      */
     public void addLocation(Location location) {
-        locations.add(Objects.requireNonNull(location, "Location cannot be null"));
+        Location nonNullLocation = Objects.requireNonNull(location, "Location cannot be null");
+        locations.add(nonNullLocation);
+        logger.debug("Added {} id={} to {} id={}",
+                nonNullLocation.getClass().getSimpleName(), nonNullLocation.getId(),
+                getClass().getSimpleName(), getId());
     }
 
     /**
@@ -51,7 +62,9 @@ public abstract class CompositeLocation extends Location {
      * @return true if removed
      */
     public boolean removeLocation(Location location) {
-        return locations.remove(location);
+        boolean removed = locations.remove(location);
+        logger.debug("Removed location from {} id={}: {}", getClass().getSimpleName(), getId(), removed);
+        return removed;
     }
 
     /**
@@ -70,6 +83,42 @@ public abstract class CompositeLocation extends Location {
         replaceLocations(locations);
     }
 
+    /**
+     * Calculates total area of all child locations in square meters.
+     * @return sum of child locations' areas in m^2
+     */
+    @Override
+    public float calculateArea() {
+        float totalArea = 0.0f;
+        for (Location location : locations) {
+            totalArea += location.calculateArea();
+        }
+        logger.info("Calculated area for {} id={}: {}", getClass().getSimpleName(), getId(), totalArea);
+        logger.debug("{} id={} area summed from {} child locations",
+                getClass().getSimpleName(), getId(), locations.size());
+        return totalArea;
+    }
+
+    /**
+     * Calculates the total volume of all child locations in m^3.
+     * @return sum of child locations' volumes in m^3
+     */
+    @Override
+    public float calculateCube() {
+        float totalCube = 0.0f;
+        for (Location location : locations) {
+            totalCube += location.calculateCube();
+        }
+        logger.info("Calculated cube for {} id={}: {}", getClass().getSimpleName(), getId(), totalCube);
+        logger.debug("{} id={} cube summed from {} child locations",
+                getClass().getSimpleName(), getId(), locations.size());
+        return totalCube;
+    }
+
+    /**
+     * Replaces internal child list with validated non-null entries.
+     * @param locations new child locations
+     */
     private void replaceLocations(List<Location> locations) {
         this.locations = new ArrayList<>();
         if (locations != null) {
