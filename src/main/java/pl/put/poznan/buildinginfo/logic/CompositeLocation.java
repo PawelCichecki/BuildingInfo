@@ -72,12 +72,17 @@ public abstract class CompositeLocation extends Location {
 
     /**
      * Calculates total area of all child locations in square meters.
-     * Temporary stub returning 0.0f until Level (#11) and Building (#12)
-     * area calculations are implemented.
-     * @return total area in m^2
+     * @return sum of child locations' areas in m^2
      */
     @Override
-    public float calculateArea() { return 0.0f; }
+    public float calculateArea() {
+        float totalArea = 0.0f;
+        for (Location location : locations) {
+            totalArea += location.calculateArea();
+        }
+        return totalArea;
+    }
+
     /**
      * Calculates the total volume of all child locations in m^3.
      * @return sum of child locations' volumes in m^3
