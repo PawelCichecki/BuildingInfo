@@ -69,6 +69,11 @@ public abstract class Location {
     }
 
     /**
+     * Calculates total area of the location in square meters.
+     * @return total area in m^2
+     */
+    public abstract float calculateArea();
+    /**
      * Calculates the total volume of this location in m^3.
      * @return total volume in m^3
      */

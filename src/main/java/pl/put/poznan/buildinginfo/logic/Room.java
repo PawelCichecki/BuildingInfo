@@ -97,6 +97,12 @@ public class Room extends Location {
     }
 
     /**
+     * Calculates the area of this room in square meters.
+     * @return room area in m^2
+     */
+    @Override
+    public float calculateArea() { return area; }
+    /**
      * Calculates the volume of the room in m^3.
      * @return room volume in m^3
      */
