@@ -115,4 +115,27 @@ class BuildingHierarchyTest {
 
         assertEquals(180.75f, level.calculateCube(), 1e-5f);
     }
+
+    @Test
+    void shouldCalculateCubeForBuilding() {
+        Building building = new Building(1, "Main Building");
+        assertEquals(0.0f, building.calculateCube());
+
+        Level level1 = new Level(10, "Floor 1");
+        level1.addLocation(new Room(101, "Room 101", 20.0f, 60.5f, 1.5f, 200.0f));
+        level1.addLocation(new Room(102, "Room 102", 25.0f, 75.25f, 2.0f, 250.0f));
+
+        Level emptyLevel = new Level(20, "Floor 2");
+
+        Level level3 = new Level(30, "Floor 3");
+        level3.addLocation(new Room(301, "Room 301", 30.0f, 90.0f, 2.5f, 300.0f));
+
+        building.addLocation(level1);
+        building.addLocation(emptyLevel);
+        building.addLocation(level3);
+
+        Location asLocation = building;
+        assertEquals(225.75f, building.calculateCube(), 1e-5f);
+        assertEquals(225.75f, asLocation.calculateCube(), 1e-5f);
+    }
 }
