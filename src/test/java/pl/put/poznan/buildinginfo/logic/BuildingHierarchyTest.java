@@ -1,0 +1,94 @@
+package pl.put.poznan.buildinginfo.logic;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class BuildingHierarchyTest {
+
+    @Test
+    void shouldBuildTreeWithOneBuildingThreeLevelsAndExpectedRoomCounts() {
+        Building building = new Building(1, "Main Building");
+
+        Level level1 = new Level(10, "Floor 1");
+        level1.addLocation(new Room(101, "Room 101", 20.0f, 60.0f, 1.5f, 200.0f));
+        level1.addLocation(new Room(102, "Room 102", 25.0f, 75.0f, 2.0f, 250.0f));
+        level1.addLocation(new Room(103, "Room 103", 15.0f, 45.0f, 1.2f, 150.0f));
+
+        Level level2 = new Level(20, "Floor 2");
+        level2.addLocation(new Room(201, "Room 201", 30.0f, 90.0f, 2.5f, 300.0f));
+        level2.addLocation(new Room(202, "Room 202", 35.0f, 105.0f, 3.0f, 350.0f));
+
+        Level level3 = new Level(30, "Floor 3");
+        level3.addLocation(new Room(301, "Room 301", 12.0f, 36.0f, 1.0f, 120.0f));
+        level3.addLocation(new Room(302, "Room 302", 18.0f, 54.0f, 1.4f, 180.0f));
+        level3.addLocation(new Room(303, "Room 303", 22.0f, 66.0f, 1.8f, 220.0f));
+        level3.addLocation(new Room(304, "Room 304", 28.0f, 84.0f, 2.2f, 280.0f));
+
+        building.addLocation(level1);
+        building.addLocation(level2);
+        building.addLocation(level3);
+
+        assertTrue(building instanceof CompositeLocation);
+        List<Location> levels = building.getLocations();
+        assertEquals(3, levels.size());
+
+        int[] expectedRoomCounts = {3, 2, 4};
+        int totalRooms = 0;
+
+        for (int i = 0; i < levels.size(); i++) {
+            assertTrue(levels.get(i) instanceof Level);
+            assertTrue(levels.get(i) instanceof CompositeLocation);
+            Level level = (Level) levels.get(i);
+            List<Location> rooms = level.getLocations();
+            assertEquals(expectedRoomCounts[i], rooms.size());
+            for (Location location : rooms) {
+                assertTrue(location instanceof Room);
+            }
+            totalRooms += rooms.size();
+        }
+
+        assertEquals(9, totalRooms);
+    }
+
+    @Test
+    void shouldPreserveLocationAndRoomProperties() {
+        Room room = new Room(101, null, 24.5f, 73.5f, 3.2f, 400.0f);
+
+        assertEquals(101, room.getId());
+        assertNull(room.getName());
+        assertEquals(24.5f, room.getArea());
+        assertEquals(73.5f, room.getCube());
+        assertEquals(3.2f, room.getHeating());
+        assertEquals(400.0f, room.getLight());
+
+        room.setName("Lecture Hall");
+        assertEquals("Lecture Hall", room.getName());
+    }
+
+    @Test
+    void shouldManageChildrenAndRejectNullLocations() {
+        Room room1 = new Room(101, "Office", 10.0f, 30.0f, 1.0f, 100.0f);
+        Room room2 = new Room(102, "Lab", 20.0f, 60.0f, 2.0f, 200.0f);
+        Level level = new Level(1, null, Arrays.asList(room1, room2));
+
+        assertEquals(2, level.getLocations().size());
+        assertTrue(level.removeLocation(room1));
+        assertEquals(1, level.getLocations().size());
+
+        level.setLocations(null);
+        assertTrue(level.getLocations().isEmpty());
+
+        assertThrows(NullPointerException.class, () -> level.addLocation(null));
+        assertThrows(NullPointerException.class, () -> level.setLocations(Arrays.asList(room1, null)));
+
+        Building building = new Building(1, null);
+        assertThrows(NullPointerException.class, () -> building.addLocation(null));
+    }
+}
