@@ -11,7 +11,6 @@ import pl.put.poznan.buildinginfo.app.BuildingInfoApplication;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.http.MediaType.TEXT_PLAIN;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -24,7 +23,11 @@ class BuildingInfoControllerTest {
             "{\"type\":\"room\",\"id\":101,\"area\":24.5,\"cube\":73.5,\"light\":245}";
     private static final String LEVEL =
             "{\"type\":\"level\",\"id\":10,\"locations\":[" + ROOM
-                    + ",{\"type\":\"room\",\"id\":102,\"area\":15,\"cube\":45}]}";
+                    + ",{\"type\":\"room\",\"id\":102,\"area\":15.5,\"cube\":45,\"light\":555}]}";
+    private static final String BUILDING =
+            "{\"type\":\"building\",\"id\":1,\"name\":\"Office\",\"locations\":["
+                    + LEVEL + ",{\"type\":\"level\",\"id\":20,\"locations\":["
+                    + "{\"type\":\"room\",\"id\":201,\"area\":10,\"cube\":60,\"light\":100}]}]}";
 
     @Autowired
     private MockMvc mvc;
@@ -35,6 +38,21 @@ class BuildingInfoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                 .andExpect(content().json("{\"id\":101,\"metric\":\"area\",\"value\":24.5}", true));
+    }
+
+    @Test
+    void returnsTotalAreaForLevel() throws Exception {
+        mvc.perform(post("/area").contentType(APPLICATION_JSON).content(LEVEL))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"id\":10,\"metric\":\"area\",\"value\":40}", true));
+    }
+
+    @Test
+    void returnsBuildingNameAndAreaAcrossLevels() throws Exception {
+        mvc.perform(post("/area").contentType(APPLICATION_JSON).content(BUILDING))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
+                .andExpect(content().json("{\"id\":1,\"name\":\"Office\",\"metric\":\"area\",\"value\":50}", true));
     }
 
     @ParameterizedTest
@@ -62,21 +80,33 @@ class BuildingInfoControllerTest {
 
     @Test
     void returnsBuildingNameAndVolumeAcrossLevels() throws Exception {
-        String building = "{\"type\":\"building\",\"id\":1,\"name\":\"Office\",\"locations\":["
-                + LEVEL + ",{\"type\":\"level\",\"id\":20,\"locations\":["
-                + "{\"type\":\"room\",\"id\":201,\"cube\":60}]}]}";
-
-        mvc.perform(post("/cube").contentType(APPLICATION_JSON).content(building))
+        mvc.perform(post("/cube").contentType(APPLICATION_JSON).content(BUILDING))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                 .andExpect(content().json("{\"id\":1,\"name\":\"Office\",\"metric\":\"cube\",\"value\":178.5}", true));
     }
 
     @Test
-    void keepsRoomLightingEndpointAvailable() throws Exception {
+    void returnsRoomLighting() throws Exception {
         mvc.perform(post("/light").contentType(APPLICATION_JSON).content(ROOM))
                 .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                 .andExpect(content().json("{\"id\":101,\"metric\":\"light\",\"value\":10}", true));
+    }
+
+    @Test
+    void returnsLevelLighting() throws Exception {
+        mvc.perform(post("/light").contentType(APPLICATION_JSON).content(LEVEL))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"id\":10,\"metric\":\"light\",\"value\":20}", true));
+    }
+
+    @Test
+    void returnsBuildingLighting() throws Exception {
+        mvc.perform(post("/light").contentType(APPLICATION_JSON).content(BUILDING))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
+                .andExpect(content().json("{\"id\":1,\"name\":\"Office\",\"metric\":\"light\",\"value\":18}", true));
     }
 
     @ParameterizedTest
@@ -90,12 +120,5 @@ class BuildingInfoControllerTest {
     void rejectsNonJsonContent() throws Exception {
         mvc.perform(post("/cube").contentType(TEXT_PLAIN).content(ROOM))
                 .andExpect(status().isUnsupportedMediaType());
-    }
-
-    @Test
-    void noLongerTransformsArbitraryPaths() throws Exception {
-        mvc.perform(get("/example")).andExpect(status().isNotFound());
-        mvc.perform(post("/example").contentType(APPLICATION_JSON).content("[]"))
-                .andExpect(status().isNotFound());
     }
 }

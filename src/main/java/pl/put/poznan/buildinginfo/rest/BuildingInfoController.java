@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.put.poznan.buildinginfo.logic.Location;
 
-/** JSON endpoints for the dimensions of a room, level or building. */
+/** JSON endpoints for location metrics of a room, level or building. */
 @RestController
 @RequestMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 public class BuildingInfoController {
@@ -35,6 +35,16 @@ public class BuildingInfoController {
     @PostMapping("/cube")
     public MetricResponse getCube(@RequestBody Location location) {
         return response(location, "cube", location.calculateCube());
+    }
+
+    /**
+     * Returns the lighting power per square meter of the submitted location.
+     * @param location room, level or building
+     * @return lighting power per square meter
+     */
+    @PostMapping("/light")
+    public MetricResponse getLight(@RequestBody Location location) {
+        return response(location, "light", location.calculateLight());
     }
 
     /**
