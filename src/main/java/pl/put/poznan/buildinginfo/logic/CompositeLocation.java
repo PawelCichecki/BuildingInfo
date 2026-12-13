@@ -70,6 +70,19 @@ public abstract class CompositeLocation extends Location {
         replaceLocations(locations);
     }
 
+    /**
+     * Calculates the total volume of all child locations in m^3.
+     * @return sum of child locations' volumes in m^3
+     */
+    @Override
+    public float calculateCube() {
+        float totalCube = 0.0f;
+        for (Location location : locations) {
+            totalCube += location.calculateCube();
+        }
+        return totalCube;
+    }
+
     private void replaceLocations(List<Location> locations) {
         this.locations = new ArrayList<>();
         if (locations != null) {

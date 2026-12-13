@@ -103,4 +103,16 @@ class BuildingHierarchyTest {
         Room emptyRoom = new Room();
         assertEquals(0.0f, emptyRoom.calculateCube());
     }
+
+    @Test
+    void shouldCalculateCubeForLevel() {
+        Level level = new Level(10, "Floor 1");
+        assertEquals(0.0f, level.calculateCube());
+
+        level.addLocation(new Room(101, "Room 101", 20.0f, 60.5f, 1.5f, 200.0f));
+        level.addLocation(new Room(102, "Room 102", 25.0f, 75.25f, 2.0f, 250.0f));
+        level.addLocation(new Room(103, "Room 103", 15.0f, 45.0f, 1.2f, 150.0f));
+
+        assertEquals(180.75f, level.calculateCube(), 1e-5f);
+    }
 }
