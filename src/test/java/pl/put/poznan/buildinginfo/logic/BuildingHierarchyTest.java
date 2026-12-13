@@ -93,6 +93,30 @@ class BuildingHierarchyTest {
     }
 
     @Test
+    void shouldCalculateAreaForRoom() {
+        Room room = new Room(101, "Lecture Hall", 24.5f, 73.5f, 3.2f, 400.0f);
+        assertEquals(24.5f, room.calculateArea());
+
+        room.setArea(30.25f);
+        assertEquals(30.25f, room.calculateArea());
+
+        Room emptyRoom = new Room();
+        assertEquals(0.0f, emptyRoom.calculateArea());
+    }
+
+    @Test
+    void shouldCalculateAreaForLevel() {
+        Level level = new Level(10, "Floor 1");
+        assertEquals(0.0f, level.calculateArea());
+
+        level.addLocation(new Room(101, "Room 101", 20.5f, 60.0f, 1.5f, 200.0f));
+        level.addLocation(new Room(102, "Room 102", 25.25f, 75.0f, 2.0f, 250.0f));
+        level.addLocation(new Room(103, "Room 103", 15.0f, 45.0f, 1.2f, 150.0f));
+
+        assertEquals(60.75f, level.calculateArea(), 1e-5f);
+    }
+
+    @Test
     void shouldCalculateCubeForRoom() {
         Room room = new Room(101, "Lecture Hall", 24.5f, 73.5f, 3.2f, 400.0f);
         assertEquals(73.5f, room.calculateCube());
